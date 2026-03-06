@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Hackathon Leaderboard</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background:#f2f4f8;
+margin:0;
+padding:0;
+}
+
+header{
+background:#111827;
+color:white;
+text-align:center;
+padding:18px;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:auto;
+margin-top:30px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+border-radius:8px;
+overflow:hidden;
+}
+
+th{
+background:#1f2937;
+color:white;
+padding:12px;
+text-align:left;
+}
+
+td{
+padding:12px;
+border-bottom:1px solid #eee;
+}
+
+tr:hover{
+background:#f9fafb;
+}
+
+.rank{
+font-weight:bold;
+color:#2563eb;
+}
+
+.score{
+font-weight:bold;
+color:green;
+}
+
+.github{
+background:#24292e;
+color:white;
+padding:6px 10px;
+border-radius:4px;
+text-decoration:none;
+font-size:13px;
+}
+
+.github:hover{
+background:#000;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>Hackathon Leaderboard</h1>
+</header>
+
+<div class="container">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Rank</th>
+<th>Team Name</th>
+<th>Project</th>
+<th>Score</th>
+<th>GitHub</th>
+</tr>
+
+</thead>
+
+<tbody id="leaderboard"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+async function loadLeaderboard(){
+
+const response = await fetch("http://localhost:3000/projects");
+
+const projects = await response.json();
+
+projects.sort((a,b)=> b.score - a.score);
+
+const table = document.getElementById("leaderboard");
+
+table.innerHTML="";
+
+projects.forEach((project,index)=>{
+
+const row=document.createElement("tr");
+
+row.innerHTML=`
+
+<td class="rank">${index+1}</td>
+
+<td>${project.teamName}</td>
+
+<td>${project.projectTitle}</td>
+
+<td class="score">${project.score}</td>
+
+<td>
+<a class="github" href="${project.githubLink}" target="_blank">
+View Repo
+</a>
+</td>
+
+`;
+
+table.appendChild(row);
+
+});
+
+}
+
+loadLeaderboard();
+
+</script>
+
+</body>
+
+</html>

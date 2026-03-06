@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Hackathon Project Portal</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background:#f2f4f8;
+margin:0;
+padding:0;
+}
+
+header{
+background:#222;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+.container{
+width:90%;
+max-width:900px;
+margin:auto;
+margin-top:20px;
+}
+
+.form-card{
+background:white;
+padding:20px;
+border-radius:8px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+margin-bottom:30px;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:8px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+textarea{
+height:80px;
+resize:none;
+}
+
+button{
+background:#007bff;
+color:white;
+border:none;
+padding:12px;
+width:100%;
+border-radius:5px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.projects{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.project-card{
+background:white;
+padding:15px;
+border-radius:8px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.project-card h3{
+margin-top:0;
+}
+
+.score{
+color:green;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>Hackathon Project Portal</h1>
+</header>
+
+<div class="container">
+
+<div class="form-card">
+
+<h2>Submit Your Project</h2>
+
+<form id="projectForm">
+
+<input type="text" id="teamName" placeholder="Team Name" required>
+
+<input type="text" id="projectTitle" placeholder="Project Title" required>
+
+<textarea id="description" placeholder="Project Description"></textarea>
+
+<input type="text" id="githubLink" placeholder="GitHub Repository Link">
+
+<button type="submit">Submit Project</button>
+
+</form>
+
+</div>
+
+<h2>Submitted Projects</h2>
+
+<div id="projects" class="projects"></div>
+
+</div>
+
+<script>
+
+async function loadProjects(){
+
+const res = await fetch("http://localhost:3000/projects");
+const projects = await res.json();
+
+const container = document.getElementById("projects");
+
+container.innerHTML="";
+
+projects.forEach(p => {
+
+const card = document.createElement("div");
+
+card.className="project-card";
+
+card.innerHTML=`
+
+<h3>${p.projectTitle}</h3>
+
+<p><b>Team:</b> ${p.teamName}</p>
+
+<p>${p.description}</p>
+
+<p>
+<a href="${p.githubLink}" target="_blank">
+View GitHub Repository
+</a>
+</p>
+
+<p class="score">
+Score: ${p.score}
+</p>
+
+`;
+
+container.appendChild(card);
+
+});
+
+}
+
+document.getElementById("projectForm").addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+const project={
+
+teamName:document.getElementById("teamName").value,
+projectTitle:document.getElementById("projectTitle").value,
+description:document.getElementById("description").value,
+githubLink:document.getElementById("githubLink").value
+
+};
+
+await fetch("http://localhost:3000/submitProject",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(project)
+
+});
+
+alert("Project submitted successfully");
+
+document.getElementById("projectForm").reset();
+
+loadProjects();
+
+});
+
+loadProjects();
+
+</script>
+
+</body>
+
+</html>
